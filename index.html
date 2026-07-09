@@ -31,7 +31,7 @@
             position: relative;
             width: 90vw;
             max-width: 800px;
-            margin: 20px auto 120px;
+            margin: 60px auto 60px;
             height: 70vh;
             max-height: 600px;
             cursor: pointer;
@@ -462,7 +462,7 @@
 
         /* ========== 移动端适配 ========== */
         @media (max-width: 480px) {
-            .scroll-wrapper { width: 95vw; margin: 10px auto 100px; }
+            .scroll-wrapper { width: 95vw; margin: 40px auto 40px; }
             .scroll-hint { font-size: 16px; right: 8px; }
             .scroll-column { font-size: 13px; min-width: 50px; }
             .scroll-content { padding: 25px 20px; gap: 15px; }
@@ -1036,7 +1036,7 @@
         // ========== 显示复制提示 ==========
         function showToast() {
             copyToast.classList.add('visible');
-            setTimeout(() => copyToast.classList.remove('visible'), 1500);
+            setTimeout(() => copyToast.classList.remove('visible'), 3500);
         }
 
         // ========== 重置状态 ==========
