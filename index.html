@@ -229,15 +229,18 @@
             color: #2a1f14;
             min-width: 60px;
             flex-shrink: 0;
-            display: flex;
+            display: inline-flex;
             flex-direction: column;
+            align-items: flex-start;
             justify-content: flex-start;
             letter-spacing: 0.05em;
             position: relative;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
             transition: background-color 0.3s ease;
             border-radius: 4px;
             padding: 10px 5px;
+            height: 100%;
         }
         .scroll-column:hover {
             background-color: rgba(139, 115, 85, 0.08);
@@ -256,7 +259,7 @@
             height: 65%;
             max-width: 130px;
             max-height: 110px;
-            pointer-events: none;
+            pointer-events: none !important;
             z-index: 10;
             opacity: 0;
             overflow: visible;
@@ -417,6 +420,7 @@
             font-size: 13px;
             color: #5a4a3a;
             cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
             padding: 6px 10px;
             border-radius: 3px;
             transition: color 0.25s ease;
@@ -728,17 +732,16 @@
             // 为每个圈选标记随机分配不规则朱圈路径
             initCirclePaths();
 
+            // 展览列 点击/触摸 事件绑定（iOS Safari 兼容）
             columns.forEach(col => {
                 const index = parseInt(col.dataset.index);
                 if (index >= 1 && index <= 9) {
-                    col.addEventListener('click', (e) => {
-                        e.stopPropagation();
+                    bindTapEvent(col, () => {
                         if (!isReviewed) {
                             if (!col.classList.contains('marked')) {
                                 const path = col.querySelector('.circle-path');
                                 if (path) {
                                     path.classList.remove('no-animate');
-                                    // 重置描边动画：设回offset等于dasharray，然后触发重绘
                                     path.style.animation = 'none';
                                     path.style.strokeDashoffset = path.style.strokeDasharray;
                                     void path.offsetWidth;
@@ -752,7 +755,7 @@
                 }
             });
 
-            // 绑定随行日程点击事件
+            // 随行日程 点击/触摸 事件绑定（iOS Safari 兼容）
             document.querySelectorAll('.schedule-option').forEach(opt => {
                 opt.addEventListener('click', (e) => {
                     e.stopPropagation();
@@ -774,6 +777,36 @@
                     scrollWrapperEl.scrollLeft = scrollWrapperEl.scrollWidth;
                 }, 100);
             }
+        }
+
+        // ========== iOS Safari 兼容：手势判定 + click 双绑 ==========
+        function bindTapEvent(el, callback) {
+            let startX = 0, startY = 0;
+            let tapped = false;
+
+            el.addEventListener('touchstart', (e) => {
+                const t = e.touches[0];
+                startX = t.clientX;
+                startY = t.clientY;
+                tapped = false;
+            }, { passive: true });
+
+            el.addEventListener('touchend', (e) => {
+                const dx = Math.abs(e.changedTouches[0].clientX - startX);
+                const dy = Math.abs(e.changedTouches[0].clientY - startY);
+                // 位移 < 5px 判定为点击
+                if (dx < 5 && dy < 5) {
+                    tapped = true;
+                    callback();
+                }
+            });
+
+            // click 作为桌面端回退，去重避免重复触发
+            el.addEventListener('click', (e) => {
+                if (tapped) return;
+                e.stopPropagation();
+                callback();
+            });
         }
 
         // ========== 更新提示文字 ==========
