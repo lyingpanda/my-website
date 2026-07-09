@@ -453,6 +453,27 @@
         }
         .copy-toast.visible { opacity: 1; }
 
+        /* ========== 臣下回复提示 ========== */
+        .reply-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(42, 31, 20, 0.9);
+            color: #faf0d4;
+            padding: 18px 30px;
+            border-radius: 8px;
+            font-size: 18px;
+            font-family: "KaiTi", "STKaiti", "楷体", serif;
+            letter-spacing: 2px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .reply-toast.visible { opacity: 1; }
+
         /* ========== 回弹动画 ========== */
         @keyframes bounce {
             0%, 100% { transform: translateY(0); }
@@ -649,6 +670,9 @@
     <!-- 复制提示 -->
     <div class="copy-toast" id="copyToast">上谕已颁布，内容已复制</div>
 
+    <!-- 臣下回复 -->
+    <div class="reply-toast" id="replyToast"></div>
+
     <script>
         // ========== 展览数据映射 ==========
         const exhibitionData = {
@@ -678,6 +702,7 @@
         const rodLeft = document.getElementById('rodLeft');
         const actionHint = document.getElementById('actionHint');
         const copyToast = document.getElementById('copyToast');
+        const replyToast = document.getElementById('replyToast');
         const selectedList = document.getElementById('selectedList');
         const actionBtnGroup = document.getElementById('actionBtnGroup');
         const approvalResult = document.getElementById('approvalResult');
@@ -955,6 +980,12 @@
                 'reconsider': '朕没空'
             };
 
+            const replyMap = {
+                'publish': '诺～这就去办。',
+                'keep': '啊？宫里究竟咩意思？',
+                'reconsider': '有口谕？'
+            };
+
             approvalChoice = action;
             isReviewed = true;
 
@@ -964,9 +995,21 @@
             actionBtnGroup.style.display = 'none';
             showApprovalResult(approvalMap[action], true);
 
+            // 显示臣下回复
+            showReply(replyMap[action]);
+
             if (action === 'publish') {
                 handlePublish();
             }
+        }
+
+        // ========== 显示臣下回复 ==========
+        function showReply(text) {
+            replyToast.textContent = text;
+            replyToast.classList.add('visible');
+            setTimeout(() => {
+                replyToast.classList.remove('visible');
+            }, 2500);
         }
 
         // ========== 显示朱批文字 ==========
