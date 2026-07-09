@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="广州看展搭子团恭请出宫巡展">
+    <meta name="theme-color" content="#e8d5a8">
+    <meta property="og:title" content="请皇上批阅这份看展邀约">
+    <meta property="og:description" content="广州看展搭子团恭请出宫巡展">
+    <meta property="og:type" content="website">
+    <title>请皇上批阅这份看展邀约</title>
+
+    <style>
+        /* ========== 基础重置 ========== */
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            min-height: 100vh;
+            font-family: "KaiTi", "STKaiti", "楷体", serif;
+            overflow-x: hidden;
+            background:
+                repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(139,119,92,0.03) 2px, rgba(139,119,92,0.03) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 20px, rgba(160,140,110,0.08) 20px, rgba(160,140,110,0.08) 21px),
+                repeating-linear-gradient(0deg, transparent, transparent 15px, rgba(150,130,100,0.06) 15px, rgba(150,130,100,0.06) 16px),
+                radial-gradient(ellipse at center, #f5e6c8 0%, #e8d5a8 50%, #d4c090 100%);
+            background-attachment: fixed;
+        }
+
+        /* ========== 卷轴外层容器 ========== */
+        .scroll-wrapper {
+            position: relative;
+            width: 90vw;
+            max-width: 800px;
+            margin: 20px auto 120px;
+            height: 70vh;
+            max-height: 600px;
+            cursor: pointer;
+            animation: float 3s ease-in-out infinite;
+        }
+        .scroll-wrapper.unfolded {
+            animation: none;
+            cursor: default;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* ========== 可视容器 ========== */
+        .scroll-viewport {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            clip-path: inset(0 0 0 calc(100% - 60px));
+        }
+
+        /* ========== 卷轴封面标题文字 ========== */
+        .scroll-hint {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 60px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 18px;
+            line-height: 1.8;
+            color: #5a4a3a;
+            letter-spacing: 4px;
+            opacity: 0;
+            transition: opacity 0.8s ease;
+            z-index: 25;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            pointer-events: none;
+        }
+        .scroll-hint.visible { opacity: 1; }
+        .scroll-hint.hidden { opacity: 0; }
+
+        /* ========== 右侧轴头 ========== */
+        .rod-right {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 60px;
+            height: 100%;
+            z-index: 30;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 4px),
+                linear-gradient(90deg, #8B6914, #A0782C 20%, #C4A265 40%, #B8944E 60%, #8B6914 80%, #6B5010);
+            box-shadow: -4px 0 10px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(0,0,0,0.3);
+        }
+        .rod-right::before, .rod-right::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 22px;
+            background: linear-gradient(180deg, #C4A265, #8B6914 50%, #6B5010);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .rod-right::before { top: -3px; }
+        .rod-right::after { bottom: -3px; }
+
+        /* ========== 左侧轴头 ========== */
+        .rod-left {
+            position: absolute;
+            top: 0;
+            width: 60px;
+            height: 100%;
+            z-index: 20;
+            left: 100%;
+            background:
+                repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 4px),
+                linear-gradient(90deg, #6B5010, #8B6914 20%, #C4A265 40%, #B8944E 60%, #8B6914 80%, #6B5010);
+            box-shadow: 4px 0 10px rgba(0,0,0,0.3), inset 0 2px 4px rgba(255,255,255,0.3), inset 0 -2px 4px rgba(0,0,0,0.3);
+        }
+        .rod-left::before, .rod-left::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 48px;
+            height: 22px;
+            background: linear-gradient(180deg, #C4A265, #8B6914 50%, #6B5010);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+        .rod-left::before { top: -3px; }
+        .rod-left::after { bottom: -3px; }
+        .rod-left.fixed { left: 0; }
+
+        /* ========== 内容滚动容器 ========== */
+        .scroll-content-wrapper {
+            position: absolute;
+            left: 60px;
+            right: 60px;
+            top: 0;
+            bottom: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            background:
+                repeating-linear-gradient(90deg, transparent, transparent 1px, rgba(180,160,130,0.05) 1px, rgba(180,160,130,0.05) 2px),
+                repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(180,160,130,0.04) 1px, rgba(180,160,130,0.04) 2px),
+                repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(160,140,110,0.02) 3px, rgba(160,140,110,0.02) 4px),
+                linear-gradient(135deg, #faf0d4 0%, #f5e8c8 25%, #f0e0b8 50%, #f5e8c8 75%, #faf0d4 100%);
+        }
+        .scroll-content-wrapper::-webkit-scrollbar { display: none; }
+
+        /* ========== 绢布纸面 ========== */
+        .scroll-paper {
+            min-width: max-content;
+            height: 100%;
+            position: relative;
+        }
+        .scroll-paper::before {
+            content: '';
+            position: absolute;
+            top: 10%; left: 15%; right: 15%; bottom: 10%;
+            background: radial-gradient(ellipse at center, rgba(255,255,240,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .scroll-paper::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background:
+                linear-gradient(90deg, rgba(180,160,130,0.3) 0%, transparent 4%),
+                linear-gradient(-90deg, rgba(180,160,130,0.3) 0%, transparent 4%),
+                linear-gradient(180deg, rgba(180,160,130,0.2) 0%, transparent 3%),
+                linear-gradient(0deg, rgba(180,160,130,0.2) 0%, transparent 3%);
+            pointer-events: none;
+        }
+
+        /* ========== 印章装饰 ========== */
+        .seal {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border: 2.5px solid #c25a5a;
+            border-radius: 4px;
+            opacity: 0.35;
+            pointer-events: none;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #c25a5a;
+            font-weight: bold;
+            letter-spacing: 2px;
+            transform: rotate(-8deg);
+        }
+        .seal-1 { bottom: 40px; left: 30px; }
+        .seal-2 { top: 30px; right: 40px; transform: rotate(5deg); width: 40px; height: 40px; font-size: 9px; }
+        .seal::before {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border: 1px solid rgba(194,90,90,0.2);
+            border-radius: 3px;
+        }
+
+        /* ========== 竖排内容区 ========== */
+        .scroll-content {
+            display: flex;
+            flex-direction: row-reverse;
+            gap: 20px;
+            padding: 30px 25px;
+            height: 100%;
+            z-index: 2;
+            position: relative;
+            align-items: flex-start;
+        }
+
+        /* ========== 单列样式 ========== */
+        .scroll-column {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #2a1f14;
+            min-width: 60px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            letter-spacing: 0.05em;
+            position: relative;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            border-radius: 4px;
+            padding: 10px 5px;
+        }
+        .scroll-column:hover {
+            background-color: rgba(139, 115, 85, 0.08);
+        }
+        @media (hover: none) {
+            .scroll-column:hover { background-color: transparent; }
+        }
+
+        /* ========== 圈阅标记 ========== */
+        .circle-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 85%;
+            height: 65%;
+            max-width: 130px;
+            max-height: 110px;
+            pointer-events: none;
+            z-index: 10;
+            opacity: 0;
+            overflow: visible;
+        }
+        .scroll-column.marked .circle-mark {
+            opacity: 1;
+        }
+
+        /* 朱圈描边动画 */
+        .circle-path {
+            fill: none;
+            stroke: rgba(194, 58, 58, 0.65);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            /* 默认值，会被JS按实际路径长度覆盖 */
+            stroke-dasharray: 300;
+            stroke-dashoffset: 300;
+            filter: url(#brushFilter);
+            will-change: stroke-dashoffset;
+        }
+        .scroll-column.marked .circle-path {
+            animation: drawCircle 0.4s ease-out forwards;
+        }
+        /* 恢复状态跳过动画 */
+        .scroll-column.marked .circle-path.no-animate {
+            animation: none;
+            stroke-dashoffset: 0;
+        }
+
+        /* 飞白毛边滤镜 */
+        .brush-filter-fe {
+            /* SVG filters will be defined inline in a hidden SVG */;
+        }
+
+        @keyframes drawCircle {
+            to { stroke-dashoffset: 0; }
+        }
+
+        /* ========== 列内容样式 ========== */
+        .col-venue { font-size: 13px; color: #5a4a3a; margin-bottom: 8px; }
+        .col-exhibition { font-size: 15px; font-weight: bold; color: #2a1f14; margin-bottom: 12px; }
+        .col-info { font-size: 14px; color: #3a2f24; margin-bottom: 6px; }
+        .col-info em { font-style: normal; font-weight: bold; color: #1a0f08; }
+        .col-note { font-size: 13px; color: #8b7355; margin-top: 10px; font-style: italic; }
+
+        .col-first { text-align: center; justify-content: flex-start; padding-top: 0; }
+        .col-first .greeting { font-size: 16px; color: #2a1f14; margin-bottom: 20px; }
+        .col-first .group-name { font-size: 18px; font-weight: bold; color: #1a0f08; margin-bottom: 25px; }
+
+        .col-last { text-align: center; justify-content: flex-start; padding-top: 20px; }
+        .col-last .closing { font-size: 15px; color: #2a1f14; margin-bottom: 15px; }
+
+        .zou-char {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1a0f08;
+            margin-bottom: 30px;
+            letter-spacing: 4px;
+        }
+
+        .chen-char {
+            font-size: 14px;
+            vertical-align: baseline;
+        }
+
+        /* ========== 朱批专区 ========== */
+        .approval-column {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #2a1f14;
+            min-width: 70px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding: 10px 5px;
+            position: relative;
+        }
+
+        .approval-title {
+            font-size: 13px;
+            color: #c23a3a;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .selected-list {
+            font-size: 13px;
+            color: #3a2f24;
+            margin-bottom: 20px;
+        }
+        .selected-item {
+            margin-bottom: 8px;
+            padding: 3px 0;
+        }
+        .selected-empty {
+            font-size: 12px;
+            color: #8b7355;
+            font-style: italic;
+        }
+
+        /* 操作按钮组 */
+        .action-btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .action-btn {
+            padding: 10px 14px;
+            font-family: "KaiTi", "STKaiti", "楷体", serif;
+            font-size: 14px;
+            color: #c23a3a;
+            background: transparent;
+            border: 1.5px solid #c23a3a;
+            border-radius: 3px;
+            cursor: pointer;
+            min-width: 44px;
+            min-height: 44px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        .action-btn:hover {
+            background: rgba(194, 58, 58, 0.08);
+        }
+        .action-btn:active { transform: scale(0.98); }
+
+        /* 朱批结果文字 */
+        .approval-result {
+            font-size: 26px;
+            color: #c23a3a;
+            font-weight: bold;
+            display: none;
+            min-width: 60px;
+        }
+        .approval-result.show { display: block; }
+
+        .approval-result-char {
+            display: inline-block;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: all 0.3s ease;
+        }
+        .approval-result-char.written { opacity: 1; transform: scale(1); }
+
+        /* 随行日程选项 */
+        .schedule-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 5px;
+            z-index: 5;
+        }
+        .schedule-option {
+            font-size: 13px;
+            color: #5a4a3a;
+            cursor: pointer;
+            padding: 6px 10px;
+            border-radius: 3px;
+            transition: color 0.25s ease;
+            white-space: nowrap;
+            position: relative;
+            user-select: none;
+            -webkit-user-select: none;
+            border: 1px solid transparent;
+            min-height: 30px;
+        }
+        .schedule-option:hover {
+            border-color: rgba(194, 58, 58, 0.2);
+        }
+        .schedule-option.selected {
+            color: #c23a3a !important;
+            border-color: rgba(194, 58, 58, 0.3);
+        }
+        .schedule-option.disabled {
+            color: #b8a888 !important;
+            cursor: not-allowed;
+            pointer-events: none;
+            text-decoration: line-through;
+        }
+        .schedule-note {
+            font-size: 12px;
+            color: #c23a3a;
+            font-style: italic;
+            padding: 2px 0;
+            white-space: nowrap;
+        }
+
+        /* ========== 操作提示 ========== */
+        .action-hint {
+            text-align: center;
+            padding: 15px;
+            color: #6b5a4a;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            margin-top: 10px;
+        }
+        .action-hint.visible { opacity: 1; }
+
+        /* ========== 复制提示 ========== */
+        .copy-toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(42, 31, 20, 0.9);
+            color: #faf0d4;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 200;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        .copy-toast.visible { opacity: 1; }
+
+        /* ========== 回弹动画 ========== */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+        .bounce { animation: bounce 0.4s ease; }
+
+        /* ========== 移动端适配 ========== */
+        @media (max-width: 480px) {
+            .scroll-wrapper { width: 95vw; margin: 10px auto 100px; }
+            .scroll-hint { font-size: 16px; right: 8px; }
+            .scroll-column { font-size: 13px; min-width: 50px; }
+            .scroll-content { padding: 25px 20px; gap: 15px; }
+            .col-venue { font-size: 11px; }
+            .col-exhibition { font-size: 13px; }
+            .col-info { font-size: 12px; }
+            .col-note { font-size: 11px; }
+            .seal { width: 35px; height: 35px; font-size: 8px; }
+            .seal-1 { bottom: 30px; left: 20px; }
+            .seal-2 { top: 20px; right: 25px; }
+            .rod-right, .rod-left { width: 50px; }
+            .scroll-content-wrapper { left: 50px; right: 50px; }
+            .approval-column { min-width: 60px; }
+            .action-btn { font-size: 12px; padding: 8px 10px; }
+            .approval-result { font-size: 22px; }
+        }
+        @media (max-width: 375px) {
+            .scroll-content { gap: 12px; padding: 20px 15px; }
+            .scroll-column { font-size: 12px; min-width: 45px; }
+        }
+        @supports (-webkit-touch-callout: none) {
+            .scroll-wrapper { height: 60vh; }
+        }
+    </style>
+</head>
+<body>
+    <!-- SVG滤镜定义（隐藏） -->
+    <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+        <defs>
+            <filter id="brushFilter" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="2" result="noise"/>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
+                <feGaussianBlur in="displaced" stdDeviation="0.4" result="blurred"/>
+                <feMerge>
+                    <feMergeNode in="blurred"/>
+                    <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- 卷轴外层容器 -->
+    <div class="scroll-wrapper" id="scrollWrapper">
+        <!-- 提示文字（独立于裁切容器，不受clip-path影响） -->
+        <div class="scroll-hint" id="scrollHint">广府展览折</div>
+
+        <!-- 可视容器 -->
+        <div class="scroll-viewport" id="scrollViewport">
+            <!-- 右侧轴头 -->
+            <div class="rod-right"></div>
+            <!-- 左侧轴头 -->
+            <div class="rod-left" id="rodLeft"></div>
+
+            <!-- 内容滚动容器 -->
+            <div class="scroll-content-wrapper">
+                <!-- 绢布纸面 -->
+                <div class="scroll-paper">
+                    <!-- 印章 -->
+                    <div class="seal seal-1">鉴<br>印</div>
+                    <div class="seal seal-2">御<br>览</div>
+
+                    <!-- 竖排内容 -->
+                    <div class="scroll-content" id="scrollContent">
+                        <!-- 第1列 - 折首 -->
+                        <div class="scroll-column col-first" data-index="0">
+                            <div class="zou-char">奏</div>
+                            <div class="group-name"><span class="chen-char">臣</span> 看展搭子</div>
+                            <div class="greeting">敬上</div>
+                            <div class="greeting">恭请圣安</div>
+                            <div class="greeting">冒死奏请：莫要久居宫中，可出宫巡展散心</div>
+                            <div class="greeting">今整理近期广府各馆展览详情，恭呈御览</div>
+                        </div>
+
+                        <!-- 第2-11列 - 展览信息 -->
+                        <div class="scroll-column" data-index="1">
+                            <div class="col-venue">广州艺术博物院</div>
+                            <div class="col-exhibition">青州微笑佛造像展</div>
+                            <div class="col-info">展期：<em>六月二十日—十二月十九日</em>（周一闭馆）</div>
+                            <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场</div>
+                            <div class="col-note">注：二十二件一级文物，含金量拉满</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="2">
+                            <div class="col-venue">广东省博物馆</div>
+                            <div class="col-exhibition">文艺复兴大师作品展</div>
+                            <div class="col-info">展期：<em>七月一日—十月十八日</em>（暑期开放至 21:00）</div>
+                            <div class="col-info">本周末：暑期延时开放至 21:00，20:00 停止入馆；需官方小程序实名预约，<em>抢票紧张</em></div>
+                            <div class="col-note">注：提香等欧洲真迹，重磅国际展</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="3">
+                            <div class="col-venue">南越王博物院（王墓展区）</div>
+                            <div class="col-exhibition">古埃及文物数字艺术展</div>
+                            <div class="col-info">展期：<em>二月六日—十月十一日</em>（周一闭馆）</div>
+                            <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场；公众号预约购票</div>
+                            <div class="col-note">注：一百八十件埃及文物含木乃伊，不含墓区门票</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="4">
+                            <div class="col-venue">广东美术馆（白鹅潭新馆）</div>
+                            <div class="col-exhibition">徐悲鸿藏齐白石研究展</div>
+                            <div class="col-info">展期：<em>四月二十四日—九月六日</em></div>
+                            <div class="col-info">本周末：正常开放 9:00–17:00，16:30 停止入场；<em>免预约</em>安检进馆</div>
+                            <div class="col-note">注：齐白石原作，近现代精品</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="5">
+                            <div class="col-venue">南越王博物院（王墓展区）</div>
+                            <div class="col-exhibition">南越藏珍常设展</div>
+                            <div class="col-info">展期：长期常设</div>
+                            <div class="col-info">本周末：正常开放，可搭配埃及展一起逛</div>
+                            <div class="col-note">注：镇馆之宝丝缕玉衣</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="6">
+                            <div class="col-venue">广东省博物馆</div>
+                            <div class="col-exhibition">广东外贸一千年展</div>
+                            <div class="col-info">展期：去年十月十五日—今年十月十五日</div>
+                            <div class="col-info">本周末：正常开放，需预约，可与文艺复兴同逛</div>
+                            <div class="col-note">注：含国宝级文物</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="7">
+                            <div class="col-venue">广东美术馆（白鹅潭新馆）</div>
+                            <div class="col-exhibition">葵山・许江艺术展</div>
+                            <div class="col-info">展期：五月三十日—九月六日</div>
+                            <div class="col-info">本周末：正常开放</div>
+                            <div class="col-note">注：同馆可连刷两展，顺路就看</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="8">
+                            <div class="col-venue">南汉二陵博物馆</div>
+                            <div class="col-exhibition">晋南朝考古往事展</div>
+                            <div class="col-info">展期：六月十二日—十月二十五日</div>
+                            <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场；<em>免预约</em></div>
+                            <div class="col-note">注：番禺大学城，考古专题爱好者推荐</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <div class="scroll-column" data-index="9">
+                            <div class="col-venue">广东省博物馆</div>
+                            <div class="col-exhibition">甲虫世界昆虫特展</div>
+                            <div class="col-info">展期：<em>七月十七日—十月十八日</em></div>
+                            <div class="col-info">本周末：七月十一日、七月十二日还没开展，<em>看不了</em></div>
+                            <div class="col-note">注：七月十七日才开幕，别跑空</div>
+                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                        </div>
+
+                        <!-- 第12列 - 折尾 -->
+                        <div class="scroll-column col-last" data-index="11">
+                            <div class="closing">以上九展，档期票价皆已核实</div>
+                            <div class="closing">恭请择日摆驾，臣随驾陪同</div>
+                            <div class="closing">静候朱批</div>
+                            <div class="closing">谨奏</div>
+                        </div>
+
+                        <!-- 朱批专区 -->
+                        <div class="approval-column" id="approvalColumn">
+                            <!-- 随行日程 -->
+                            <div class="approval-title">随行日程</div>
+                            <div class="schedule-options">
+                                <div class="schedule-option disabled" data-schedule="sat">本周六下午</div>
+                                <div class="schedule-note">周六要去探望舅妈，无法随驾。</div>
+                                <div class="schedule-option" data-schedule="sun">本周日下午</div>
+                            </div>
+                            <div class="approval-title" style="margin-top:20px;">朱圈选定</div>
+                            <div class="selected-list" id="selectedList">
+                                <div class="selected-empty">暂无圈选</div>
+                            </div>
+                            <div class="action-btn-group" id="actionBtnGroup">
+                                <button class="action-btn" data-action="publish">颁布上谕</button>
+                                <button class="action-btn" data-action="keep">留中不发</button>
+                                <button class="action-btn" data-action="reconsider">再议</button>
+                            </div>
+                            <!-- 空白间隔 -->
+                            <div style="min-width: 30px;"></div>
+                            <div class="approval-result" id="approvalResult"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 操作提示 -->
+    <div class="action-hint" id="actionHint">点击展览即可朱圈标记，圈出您想去的展</div>
+
+    <!-- 复制提示 -->
+    <div class="copy-toast" id="copyToast">上谕已颁布，内容已复制</div>
+
+    <script>
+        // ========== 展览数据映射 ==========
+        const exhibitionData = {
+            1: { name: '青州微笑佛造像展', venue: '广州艺术博物院' },
+            2: { name: '文艺复兴大师作品展', venue: '广东省博物馆' },
+            3: { name: '古埃及文物数字艺术展', venue: '南越王博物院' },
+            4: { name: '徐悲鸿藏齐白石研究展', venue: '广东美术馆' },
+            5: { name: '南越藏珍常设展', venue: '南越王博物院' },
+            6: { name: '广东外贸一千年展', venue: '广东省博物馆' },
+            7: { name: '葵山・许江艺术展', venue: '广东美术馆' },
+            8: { name: '晋南朝考古往事展', venue: '南汉二陵博物馆' },
+            9: { name: '甲虫世界昆虫特展', venue: '广东省博物馆' }
+        };
+
+        // ========== 状态管理 ==========
+        let isUnfolded = false;
+        let selectedExhibitions = new Set();
+        let selectedSchedules = new Set();
+        let approvalChoice = null;
+        let isReviewed = false;
+        let isAnimating = false;
+
+        // ========== DOM元素 ==========
+        const scrollWrapper = document.getElementById('scrollWrapper');
+        const scrollViewport = document.getElementById('scrollViewport');
+        const scrollHint = document.getElementById('scrollHint');
+        const rodLeft = document.getElementById('rodLeft');
+        const actionHint = document.getElementById('actionHint');
+        const copyToast = document.getElementById('copyToast');
+        const selectedList = document.getElementById('selectedList');
+        const actionBtnGroup = document.getElementById('actionBtnGroup');
+        const approvalResult = document.getElementById('approvalResult');
+        const columns = document.querySelectorAll('.scroll-column');
+
+        // ========== 初始化 ==========
+        function init() {
+            updateHintText();
+            setTimeout(() => scrollHint.classList.add('visible'), 300);
+            scrollWrapper.addEventListener('click', handleClick);
+
+            // 为每个圈选标记随机分配不规则朱圈路径
+            initCirclePaths();
+
+            columns.forEach(col => {
+                const index = parseInt(col.dataset.index);
+                if (index >= 1 && index <= 9) {
+                    col.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        if (!isReviewed) {
+                            if (!col.classList.contains('marked')) {
+                                const path = col.querySelector('.circle-path');
+                                if (path) {
+                                    path.classList.remove('no-animate');
+                                    // 重置描边动画：设回offset等于dasharray，然后触发重绘
+                                    path.style.animation = 'none';
+                                    path.style.strokeDashoffset = path.style.strokeDasharray;
+                                    void path.offsetWidth;
+                                    path.style.animation = '';
+                                    path.style.strokeDashoffset = '';
+                                }
+                            }
+                            toggleMark(col, index);
+                        }
+                    });
+                }
+            });
+
+            // 绑定随行日程点击事件
+            document.querySelectorAll('.schedule-option').forEach(opt => {
+                opt.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (!isReviewed) {
+                        toggleSchedule(opt.dataset.schedule);
+                    }
+                });
+            });
+
+            actionBtnGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.action-btn');
+                if (!btn) return;
+                handleAction(btn.dataset.action);
+            });
+
+            const scrollWrapperEl = document.querySelector('.scroll-content-wrapper');
+            if (scrollWrapperEl) {
+                setTimeout(() => {
+                    scrollWrapperEl.scrollLeft = scrollWrapperEl.scrollWidth;
+                }, 100);
+            }
+        }
+
+        // ========== 更新提示文字 ==========
+        function updateHintText() {
+            if (isReviewed) {
+                scrollHint.innerHTML = '奏折已批阅<br>点击可重阅';
+            } else {
+                scrollHint.innerHTML = '广府展览折';
+            }
+        }
+
+        // ========== 点击展开卷轴 ==========
+        function handleClick(e) {
+            if (isAnimating) return;
+            if (isUnfolded) return;
+            if (e.target.closest('.scroll-column[data-index]')) {
+                const index = parseInt(e.target.closest('.scroll-column').dataset.index);
+                if (index >= 1 && index <= 9 && !isReviewed) return;
+            }
+            isUnfolded = true;
+            scrollWrapper.classList.add('unfolded');
+            scrollHint.classList.add('hidden');
+            unfoldAnimation();
+        }
+
+        // ========== 展开动画 ==========
+        function unfoldAnimation() {
+            isAnimating = true;
+            actionHint.classList.remove('visible');
+            const duration = 3000;
+            const startTime = Date.now();
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easedProgress = easeInOutCubic(progress);
+
+                const clipLeft = (1 - easedProgress) * 100;
+                scrollViewport.style.clipPath = `inset(0 0 0 ${clipLeft}%)`;
+
+                const rodLeftPos = (1 - easedProgress) * 100;
+                rodLeft.style.left = `${rodLeftPos}%`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    rodLeft.classList.add('fixed');
+                    rodLeft.style.left = '0';
+                    onUnfoldComplete();
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        // ========== 收卷动画 ==========
+        function rollUpAnimation() {
+            isAnimating = true;
+            const duration = 2500;
+            const startTime = Date.now();
+            const rodWidth = 60; // 轴头宽度
+            const wrapperWidth = scrollWrapper.offsetWidth; // 卷轴总宽度
+
+            function animate() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easedProgress = easeInOutCubic(progress);
+
+                // clip-path: 从展开状态(inset 0)收缩到闭合状态(inset 0 0 0 calc(100%-60px))
+                // 使用像素计算确保精确同步
+                const currentClipLeft = easedProgress * (wrapperWidth - rodWidth);
+                scrollViewport.style.clipPath = `inset(0 0 0 ${currentClipLeft}px)`;
+
+                // 左侧轴头位置：从left:0移动到left:calc(100%-60px)
+                // 使用相同的easedProgress确保同步
+                const rodLeftTarget = wrapperWidth - rodWidth; // 最终位置：右侧轴头左边缘
+                rodLeft.style.left = `${easedProgress * rodLeftTarget}px`;
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // 收卷完成，精确设置最终状态
+                    rodLeft.classList.remove('fixed');
+                    rodLeft.style.left = `${rodLeftTarget}px`;
+                    scrollViewport.style.clipPath = `inset(0 0 0 ${rodLeftTarget}px)`;
+                    scrollWrapper.classList.remove('unfolded');
+                    isUnfolded = false;
+                    isAnimating = false;
+
+                    // 更新提示文字
+                    scrollHint.classList.remove('hidden');
+                    updateHintText();
+
+                    // 如果是再议，重置状态
+                    if (approvalChoice === 'reconsider') {
+                        resetState();
+                    }
+                }
+            }
+
+            requestAnimationFrame(animate);
+        }
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+
+        function onUnfoldComplete() {
+            isAnimating = false;
+            scrollWrapper.classList.add('bounce');
+            setTimeout(() => scrollWrapper.classList.remove('bounce'), 400);
+            if (navigator.vibrate) navigator.vibrate(50);
+
+            // 已批阅状态恢复，不显示圈选提示
+            if (isReviewed) {
+                restoreReviewState();
+            } else {
+                setTimeout(() => actionHint.classList.add('visible'), 300);
+            }
+        }
+
+        // ========== 随机分配朱圈路径 ==========
+        function initCirclePaths() {
+            // 3种不规则朱圈路径（viewBox 0 0 100 100）
+            const circlePaths = [
+                'M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z',
+                'M50 8 C80 10,94 28,94 50 C94 74,82 94,50 94 C18 94,6 76,6 50 C6 24,20 6,50 8 Z',
+                'M52 12 C78 8,90 25,90 52 C90 76,75 90,48 92 C22 94,8 78,8 50 C8 22,24 14,52 12 Z'
+            ];
+
+            // 用临时SVG计算每条路径的实际长度
+            const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            tmpSvg.setAttribute('style', 'position:absolute;width:0;height:0');
+            document.body.appendChild(tmpSvg);
+
+            const pathLengths = circlePaths.map(d => {
+                const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                p.setAttribute('d', d);
+                tmpSvg.appendChild(p);
+                const len = Math.ceil(p.getTotalLength());
+                tmpSvg.removeChild(p);
+                return len;
+            });
+
+            document.body.removeChild(tmpSvg);
+
+            // 应用到每个圈选标记
+            document.querySelectorAll('.circle-path').forEach(path => {
+                const r = Math.floor(Math.random() * 3);
+                path.setAttribute('d', circlePaths[r]);
+                const len = pathLengths[r];
+                path.style.strokeDasharray = len;
+                path.style.strokeDashoffset = len;
+            });
+        }
+
+        // ========== 恢复批阅状态 ==========
+        function restoreReviewState() {
+            // 恢复圈选标记（跳过绘制动画）
+            selectedExhibitions.forEach(index => {
+                const col = document.querySelector(`.scroll-column[data-index="${index}"]`);
+                if (col) {
+                    col.classList.add('marked');
+                    const path = col.querySelector('.circle-path');
+                    if (path) {
+                        path.classList.add('no-animate');
+                        path.style.strokeDashoffset = '0';
+                    }
+                }
+            });
+            updateSelectedList();
+
+            // 恢复随行日程
+            selectedSchedules.forEach(schedule => {
+                const opt = document.querySelector(`.schedule-option[data-schedule="${schedule}"]`);
+                if (opt) opt.classList.add('selected');
+            });
+
+            // 恢复朱批结果
+            const approvalMap = {
+                'publish': '朕知道了',
+                'keep': '览',
+                'reconsider': '朕没空'
+            };
+            if (approvalChoice && approvalMap[approvalChoice]) {
+                actionBtnGroup.style.display = 'none';
+                showApprovalResult(approvalMap[approvalChoice], false);
+            }
+
+            // 隐藏操作提示
+            actionHint.classList.remove('visible');
+        }
+
+        // ========== 切换圈阅标记 ==========
+        function toggleMark(col, index) {
+            col.classList.toggle('marked');
+            if (col.classList.contains('marked')) {
+                selectedExhibitions.add(index);
+            } else {
+                selectedExhibitions.delete(index);
+            }
+            updateSelectedList();
+        }
+
+        // ========== 切换随行日程 ==========
+        function toggleSchedule(schedule) {
+            const opt = document.querySelector(`.schedule-option[data-schedule="${schedule}"]`);
+            if (!opt) return;
+            opt.classList.toggle('selected');
+            if (opt.classList.contains('selected')) {
+                selectedSchedules.add(schedule);
+            } else {
+                selectedSchedules.delete(schedule);
+            }
+        }
+
+        // ========== 更新圈选清单 ==========
+        function updateSelectedList() {
+            selectedList.innerHTML = '';
+            if (selectedExhibitions.size === 0) {
+                selectedList.innerHTML = '<div class="selected-empty">暂无圈选</div>';
+            } else {
+                selectedExhibitions.forEach(index => {
+                    const data = exhibitionData[index];
+                    const item = document.createElement('div');
+                    item.className = 'selected-item';
+                    item.textContent = `${data.name}·${data.venue}`;
+                    selectedList.appendChild(item);
+                });
+            }
+        }
+
+        // ========== 处理操作 ==========
+        function handleAction(action) {
+            if (approvalChoice) return;
+
+            const approvalMap = {
+                'publish': '朕知道了',
+                'keep': '览',
+                'reconsider': '朕没空'
+            };
+
+            approvalChoice = action;
+            isReviewed = true;
+
+            // 立即隐藏提示文字
+            actionHint.classList.remove('visible');
+
+            actionBtnGroup.style.display = 'none';
+            showApprovalResult(approvalMap[action], true);
+
+            if (action === 'publish') {
+                handlePublish();
+            }
+        }
+
+        // ========== 显示朱批文字 ==========
+        function showApprovalResult(text, autoRollUp) {
+            approvalResult.innerHTML = '';
+            approvalResult.classList.add('show');
+
+            text.split('').forEach(char => {
+                const span = document.createElement('span');
+                span.className = 'approval-result-char';
+                span.textContent = char;
+                approvalResult.appendChild(span);
+            });
+
+            const chars = approvalResult.querySelectorAll('.approval-result-char');
+            chars.forEach((char, index) => {
+                setTimeout(() => char.classList.add('written'), index * 300 + 200);
+            });
+
+            // 书写动画完成后自动收卷
+            if (autoRollUp) {
+                const totalTime = chars.length * 300 + 200 + 1500;
+                setTimeout(() => {
+                    rollUpAnimation();
+                }, totalTime);
+            }
+        }
+
+        // ========== 颁布上谕 ==========
+        function handlePublish() {
+            const choiceTextMap = { 'publish': '朕知道了', 'keep': '览', 'reconsider': '朕没空' };
+            const scheduleLabels = { 'sat': '本周六下午', 'sun': '本周日下午' };
+            let copyText = `朱批：${choiceTextMap[approvalChoice]}\n`;
+
+            // 出行时间
+            if (selectedSchedules.size > 0) {
+                const times = Array.from(selectedSchedules).map(s => scheduleLabels[s]).join('、');
+                copyText += `出行时间：${times}\n`;
+            }
+
+            copyText += `\n圈定展览：\n`;
+
+            if (selectedExhibitions.size === 0) {
+                copyText += '（未圈选任何展览）';
+            } else {
+                let index = 1;
+                selectedExhibitions.forEach(exhibitionIndex => {
+                    const data = exhibitionData[exhibitionIndex];
+                    copyText += `${index}. ${data.name} - ${data.venue}\n`;
+                    index++;
+                });
+            }
+
+            navigator.clipboard.writeText(copyText).then(() => {
+                showToast();
+            }).catch(() => {
+                const textArea = document.createElement('textarea');
+                textArea.value = copyText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast();
+            });
+        }
+
+        // ========== 显示复制提示 ==========
+        function showToast() {
+            copyToast.classList.add('visible');
+            setTimeout(() => copyToast.classList.remove('visible'), 1500);
+        }
+
+        // ========== 重置状态 ==========
+        function resetState() {
+            columns.forEach(col => col.classList.remove('marked'));
+            selectedExhibitions.clear();
+            updateSelectedList();
+
+            // 清空随行日程
+            selectedSchedules.clear();
+            document.querySelectorAll('.schedule-option').forEach(opt => opt.classList.remove('selected'));
+
+            approvalChoice = null;
+            isReviewed = false;
+            actionBtnGroup.style.display = 'flex';
+            approvalResult.classList.remove('show');
+            approvalResult.innerHTML = '';
+        }
+
+        // ========== 启动 ==========
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
