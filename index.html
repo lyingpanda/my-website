@@ -249,54 +249,25 @@
             .scroll-column:hover { background-color: transparent; }
         }
 
-        /* ========== 圈阅标记 ========== */
+        /* ========== 圈阅标记（纯CSS正圆形） ========== */
         .circle-mark {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 85%;
-            height: 65%;
-            max-width: 130px;
-            max-height: 110px;
+            width: 70%;
+            height: 55%;
+            max-width: 100px;
+            max-height: 90px;
+            border: 3px solid rgba(194, 58, 58, 0.55);
+            border-radius: 50%;
             pointer-events: none !important;
             z-index: 10;
             opacity: 0;
-            overflow: visible;
+            transition: opacity 0.15s ease;
         }
         .scroll-column.marked .circle-mark {
             opacity: 1;
-        }
-
-        /* 朱圈描边动画 */
-        .circle-path {
-            fill: none;
-            stroke: rgba(194, 58, 58, 0.65);
-            stroke-width: 3;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            /* 默认值，会被JS按实际路径长度覆盖 */
-            stroke-dasharray: 300;
-            stroke-dashoffset: 300;
-            filter: url(#brushFilter);
-            will-change: stroke-dashoffset;
-        }
-        .scroll-column.marked .circle-path {
-            animation: drawCircle 0.4s ease-out forwards;
-        }
-        /* 恢复状态跳过动画 */
-        .scroll-column.marked .circle-path.no-animate {
-            animation: none;
-            stroke-dashoffset: 0;
-        }
-
-        /* 飞白毛边滤镜 */
-        .brush-filter-fe {
-            /* SVG filters will be defined inline in a hidden SVG */;
-        }
-
-        @keyframes drawCircle {
-            to { stroke-dashoffset: 0; }
         }
 
         /* ========== 列内容样式 ========== */
@@ -518,21 +489,6 @@
     </style>
 </head>
 <body>
-    <!-- SVG滤镜定义（隐藏） -->
-    <svg style="position:absolute;width:0;height:0" aria-hidden="true">
-        <defs>
-            <filter id="brushFilter" x="-10%" y="-10%" width="120%" height="120%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves="3" seed="2" result="noise"/>
-                <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.5" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
-                <feGaussianBlur in="displaced" stdDeviation="0.4" result="blurred"/>
-                <feMerge>
-                    <feMergeNode in="blurred"/>
-                    <feMergeNode in="SourceGraphic"/>
-                </feMerge>
-            </filter>
-        </defs>
-    </svg>
-
     <!-- 卷轴外层容器 -->
     <div class="scroll-wrapper" id="scrollWrapper">
         <!-- 提示文字（独立于裁切容器，不受clip-path影响） -->
@@ -572,7 +528,7 @@
                             <div class="col-info">展期：<em>六月二十日—十二月十九日</em>（周一闭馆）</div>
                             <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场</div>
                             <div class="col-note">注：二十二件一级文物，含金量拉满</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="2">
@@ -581,7 +537,7 @@
                             <div class="col-info">展期：<em>七月一日—十月十八日</em>（暑期开放至 21:00）</div>
                             <div class="col-info">本周末：暑期延时开放至 21:00，20:00 停止入馆；需官方小程序实名预约，<em>抢票紧张</em></div>
                             <div class="col-note">注：提香等欧洲真迹，重磅国际展</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="3">
@@ -590,7 +546,7 @@
                             <div class="col-info">展期：<em>二月六日—十月十一日</em>（周一闭馆）</div>
                             <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场；公众号预约购票</div>
                             <div class="col-note">注：一百八十件埃及文物含木乃伊，不含墓区门票</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="4">
@@ -599,7 +555,7 @@
                             <div class="col-info">展期：<em>四月二十四日—九月六日</em></div>
                             <div class="col-info">本周末：正常开放 9:00–17:00，16:30 停止入场；<em>免预约</em>安检进馆</div>
                             <div class="col-note">注：齐白石原作，近现代精品</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="5">
@@ -608,7 +564,7 @@
                             <div class="col-info">展期：长期常设</div>
                             <div class="col-info">本周末：正常开放，可搭配埃及展一起逛</div>
                             <div class="col-note">注：镇馆之宝丝缕玉衣</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="6">
@@ -617,7 +573,7 @@
                             <div class="col-info">展期：去年十月十五日—今年十月十五日</div>
                             <div class="col-info">本周末：正常开放，需预约，可与文艺复兴同逛</div>
                             <div class="col-note">注：含国宝级文物</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="7">
@@ -626,7 +582,7 @@
                             <div class="col-info">展期：五月三十日—九月六日</div>
                             <div class="col-info">本周末：正常开放</div>
                             <div class="col-note">注：同馆可连刷两展，顺路就看</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="8">
@@ -635,7 +591,7 @@
                             <div class="col-info">展期：六月十二日—十月二十五日</div>
                             <div class="col-info">本周末：正常开放 9:00–17:30，17:00 停止入场；<em>免预约</em></div>
                             <div class="col-note">注：番禺大学城，考古专题爱好者推荐</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <div class="scroll-column" data-index="9">
@@ -644,7 +600,7 @@
                             <div class="col-info">展期：<em>七月十七日—十月十八日</em></div>
                             <div class="col-info">本周末：七月十一日、七月十二日还没开展，<em>看不了</em></div>
                             <div class="col-note">注：七月十七日才开幕，别跑空</div>
-                            <svg class="circle-mark" viewBox="0 0 100 100"><path class="circle-path" d="M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z"/></svg>
+                            <div class="circle-mark"></div>
                         </div>
 
                         <!-- 第12列 - 折尾 -->
@@ -729,26 +685,12 @@
             setTimeout(() => scrollHint.classList.add('visible'), 300);
             scrollWrapper.addEventListener('click', handleClick);
 
-            // 为每个圈选标记随机分配不规则朱圈路径
-            initCirclePaths();
-
             // 展览列 点击/触摸 事件绑定（iOS Safari 兼容）
             columns.forEach(col => {
                 const index = parseInt(col.dataset.index);
                 if (index >= 1 && index <= 9) {
                     bindTapEvent(col, () => {
                         if (!isReviewed) {
-                            if (!col.classList.contains('marked')) {
-                                const path = col.querySelector('.circle-path');
-                                if (path) {
-                                    path.classList.remove('no-animate');
-                                    path.style.animation = 'none';
-                                    path.style.strokeDashoffset = path.style.strokeDasharray;
-                                    void path.offsetWidth;
-                                    path.style.animation = '';
-                                    path.style.strokeDashoffset = '';
-                                }
-                            }
                             toggleMark(col, index);
                         }
                     });
@@ -928,53 +870,13 @@
             }
         }
 
-        // ========== 随机分配朱圈路径 ==========
-        function initCirclePaths() {
-            // 3种不规则朱圈路径（viewBox 0 0 100 100）
-            const circlePaths = [
-                'M50 10 C75 6,92 22,92 50 C92 78,75 94,50 94 C25 94,8 78,8 50 C8 22,25 6,50 10 Z',
-                'M50 8 C80 10,94 28,94 50 C94 74,82 94,50 94 C18 94,6 76,6 50 C6 24,20 6,50 8 Z',
-                'M52 12 C78 8,90 25,90 52 C90 76,75 90,48 92 C22 94,8 78,8 50 C8 22,24 14,52 12 Z'
-            ];
-
-            // 用临时SVG计算每条路径的实际长度
-            const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            tmpSvg.setAttribute('style', 'position:absolute;width:0;height:0');
-            document.body.appendChild(tmpSvg);
-
-            const pathLengths = circlePaths.map(d => {
-                const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-                p.setAttribute('d', d);
-                tmpSvg.appendChild(p);
-                const len = Math.ceil(p.getTotalLength());
-                tmpSvg.removeChild(p);
-                return len;
-            });
-
-            document.body.removeChild(tmpSvg);
-
-            // 应用到每个圈选标记
-            document.querySelectorAll('.circle-path').forEach(path => {
-                const r = Math.floor(Math.random() * 3);
-                path.setAttribute('d', circlePaths[r]);
-                const len = pathLengths[r];
-                path.style.strokeDasharray = len;
-                path.style.strokeDashoffset = len;
-            });
-        }
-
         // ========== 恢复批阅状态 ==========
         function restoreReviewState() {
-            // 恢复圈选标记（跳过绘制动画）
+            // 恢复圈选标记
             selectedExhibitions.forEach(index => {
                 const col = document.querySelector(`.scroll-column[data-index="${index}"]`);
                 if (col) {
                     col.classList.add('marked');
-                    const path = col.querySelector('.circle-path');
-                    if (path) {
-                        path.classList.add('no-animate');
-                        path.style.strokeDashoffset = '0';
-                    }
                 }
             });
             updateSelectedList();
